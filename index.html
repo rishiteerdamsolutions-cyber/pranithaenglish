@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#C62828">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="English నేర్చుకుందాం">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>English నేర్చుకుందాం 📚</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+    :root {
+      --primary: #C62828;
+      --primary-light: #EF5350;
+      --primary-dark: #8E0000;
+      --surface: #FFFFFF;
+      --bg: #FFF5F5;
+      --text: #1A1A1A;
+      --text2: #555;
+      --text3: #888;
+      --border: #E0E0E0;
+      --wa-green: #25D366;
+      --wa-dark: #128C7E;
+    }
+
+    body {
+      font-family: 'Noto Sans Telugu', 'Noto Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── INSTALL BANNER ── */
+    #installBanner {
+      background: var(--primary);
+      color: white;
+      padding: 9px 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    #installBanner.show { display: flex; }
+    #installBanner .ib-text { font-size: 13px; flex: 1; }
+    #installBanner .ib-btn { background: white; color: var(--primary); border: none; border-radius: 8px; padding: 6px 14px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    #installBanner .ib-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 0 16px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .hdr-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .hdr-sub { font-size: 11px; opacity: 0.82; }
+    .hdr-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+    .hdr-btn:active { background: rgba(255,255,255,0.35); }
+
+    /* ── API WARNING ── */
+    #apiWarn {
+      background: #FFF3E0; border-bottom: 2px solid #FFA000;
+      padding: 10px 14px; font-size: 13px; color: #E65100;
+      display: none; flex-shrink: 0; line-height: 1.5;
+    }
+
+    /* ── MAIN / TABS ── */
+    .main { flex: 1; overflow: hidden; position: relative; }
+
+    .tab {
+      position: absolute; inset: 0;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .tab.active { display: flex; }
+
+    /* scrollable inner */
+    .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── BOTTOM NAV ── */
+    .bnav {
+      background: white; height: 62px; display: flex;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.07);
+    }
+    .bnav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 2px; border: none; background: none;
+      cursor: pointer; color: var(--text3); transition: color 0.15s;
+      font-family: inherit;
+    }
+    .bnav-btn .ni { font-size: 21px; line-height: 1; }
+    .bnav-btn .nl { font-size: 10.5px; font-weight: 500; }
+    .bnav-btn.active { color: var(--primary); }
+
+    /* ═══════════════════════════════════════
+       CHAT TAB
+    ═══════════════════════════════════════ */
+    .chat-msgs {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .welcome { text-align: center; padding: 28px 12px; color: var(--text2); }
+    .welcome .wi { font-size: 56px; margin-bottom: 10px; }
+    .welcome h3 { font-size: 17px; color: var(--text); margin-bottom: 8px; }
+    .welcome p { font-size: 13.5px; line-height: 1.7; }
+
+    .msg { display: flex; flex-direction: column; max-width: 88%; animation: fadeUp 0.25s ease; }
+    .msg.user { align-self: flex-end; }
+    .msg.ai { align-self: flex-start; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bubble {
+      padding: 10px 14px; border-radius: 18px;
+      font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user .bubble { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+    .msg.ai .bubble { background: white; color: var(--text); border-bottom-left-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+    .msg-img { max-width: 180px; border-radius: 12px; margin-bottom: 6px; }
+
+    .speak-btn-sm {
+      background: none; border: 1px solid var(--primary); color: var(--primary);
+      border-radius: 20px; padding: 3px 10px; font-size: 12px; cursor: pointer;
+      margin-top: 4px; align-self: flex-start; font-family: inherit;
+    }
+
+    /* typing dots */
+    .typing { display: flex; gap: 4px; padding: 11px 14px; background: white; border-radius: 18px; border-bottom-left-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); width: fit-content; }
+    .dot { width: 7px; height: 7px; background: var(--text3); border-radius: 50%; animation: bounce 1.2s infinite; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+    /* chat input row */
+    .chat-in {
+      padding: 9px 11px; background: white; border-top: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0;
+    }
+    .chat-in-wrap {
+      flex: 1; display: flex; align-items: center;
+      background: var(--bg); border-radius: 24px; border: 1px solid var(--border);
+      padding: 7px 12px; gap: 6px;
+    }
+    .chat-textarea {
+      flex: 1; border: none; background: none; font-family: inherit;
+      font-size: 15px; color: var(--text); resize: none; outline: none;
+      max-height: 90px; min-height: 22px;
+    }
+    .attach-btn { background: none; border: none; font-size: 19px; cursor: pointer; color: var(--text2); flex-shrink: 0; }
+    .send-btn {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--primary);
+      border: none; color: white; font-size: 18px; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .send-btn:disabled { background: var(--border); cursor: not-allowed; }
+    .send-btn:active { background: var(--primary-dark); }
+
+    /* chat attached image preview */
+    .chat-img-preview { display: none; position: relative; margin: 6px 12px 0; }
+    .chat-img-preview img { height: 56px; border-radius: 8px; }
+    .remove-img {
+      position: absolute; top: -6px; right: -6px; background: #333; color: white;
+      border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 11px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ═══════════════════════════════════════
+       PHOTO TAB
+    ═══════════════════════════════════════ */
+    .photo-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .drop-zone {
+      border: 2px dashed #EF9A9A; border-radius: 12px; padding: 36px 16px;
+      cursor: pointer; background: #FFF5F5; display: flex; flex-direction: column;
+      align-items: center; gap: 10px; text-align: center; transition: background 0.2s;
+    }
+    .drop-zone:active { background: #FFCDD2; }
+    .drop-zone .dz-icon { font-size: 60px; }
+    .drop-zone .dz-title { font-size: 15px; font-weight: 600; color: var(--text); }
+    .drop-zone .dz-hint { font-size: 13px; color: var(--text3); }
+
+    #photoPreview { width: 100%; max-height: 280px; object-fit: contain; border-radius: 12px; display: none; margin-top: 12px; }
+
+    .big-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: opacity 0.2s; margin-top: 12px;
+    }
+    .big-btn:active { opacity: 0.8; }
+    .big-btn.primary { background: var(--primary); color: white; display: none; }
+    .big-btn.secondary { background: #F5F5F5; color: var(--text2); }
+
+    .resp-card {
+      background: white; border-radius: 16px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none;
+    }
+    .resp-card .resp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .resp-card .resp-title { font-size: 15px; font-weight: 600; }
+    .resp-text { font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; color: var(--text); }
+
+    /* ═══════════════════════════════════════
+       WHATSAPP TAB
+    ═══════════════════════════════════════ */
+    .wa-header-card {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      border-radius: 16px; padding: 16px 18px; color: white;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .wa-header-card .wa-icon { font-size: 36px; }
+    .wa-header-card .wa-title { font-size: 16px; font-weight: 700; }
+    .wa-header-card .wa-sub { font-size: 13px; opacity: 0.88; margin-top: 2px; line-height: 1.4; }
+
+    .field-card { background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.07); }
+    .field-label { font-size: 12.5px; font-weight: 600; color: var(--text2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .field-ta {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-family: inherit; font-size: 14.5px;
+      color: var(--text); resize: none; outline: none; background: var(--bg);
+      line-height: 1.6;
+    }
+    .field-ta:focus { border-color: var(--wa-green); }
+
+    .wa-gen-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: white; font-family: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .wa-gen-btn:active { opacity: 0.85; }
+    .wa-gen-btn:disabled { background: var(--border); cursor: not-allowed; }
+
+    /* WA reply sentences */
+    .wa-reply-card { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); display: none; }
+    .wa-reply-title { font-size: 14px; font-weight: 700; color: var(--text2); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .sentence-block {
+      border: 1px solid #E8F5E9; border-radius: 12px;
+      overflow: hidden; margin-bottom: 10px;
+    }
+    .sentence-en {
+      background: #F1F8E9; padding: 10px 12px 6px;
+      font-size: 15px; font-family: 'Noto Sans', sans-serif; font-weight: 500;
+      color: #1B5E20; line-height: 1.5;
+    }
+    .sentence-te {
+      background: #FAFAFA; padding: 6px 12px 10px;
+      font-size: 13.5px; color: var(--text2); line-height: 1.5;
+    }
+    .sentence-actions {
+      background: white; padding: 6px 10px; display: flex; gap: 8px;
+      border-top: 1px solid #E8F5E9;
+    }
+    .copy-btn {
+      flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--wa-green);
+      color: var(--wa-dark); background: white; font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .copy-btn:active { background: #E8F5E9; }
+    .copy-btn.copied { background: var(--wa-green); color: white; border-color: var(--wa-green); }
+    .speak-btn-wa {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #E0E0E0;
+      color: var(--text2); background: white; font-family: inherit; font-size: 13px;
+      cursor: pointer; display: flex; align-items: center; gap: 4px;
+    }
+    .speak-btn-wa:active { background: #F5F5F5; }
+
+    .copy-all-btn {
+      width: 100%; padding: 12px; border: 2px solid var(--wa-green);
+      border-radius: 12px; background: white; color: var(--wa-dark);
+      font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .copy-all-btn:active { background: #E8F5E9; }
+
+    /* ═══════════════════════════════════════
+       DAILY WORD TAB
+    ═══════════════════════════════════════ */
+    .word-hero {
+      background: linear-gradient(135deg, #C62828, #EF5350);
+      border-radius: 20px; padding: 22px; color: white; position: relative; overflow: hidden;
+    }
+    .word-hero::after {
+      content: "📖"; position: absolute; right: 14px; top: 14px;
+      font-size: 44px; opacity: 0.2;
+    }
+    .word-date { font-size: 12px; opacity: 0.8; margin-bottom: 6px; }
+    .word-tag { font-size: 12px; opacity: 0.85; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .word-en { font-size: 38px; font-weight: 700; font-family: 'Noto Sans', sans-serif; }
+    .word-pron { font-size: 19px; opacity: 0.9; margin: 4px 0 10px; }
+    .word-meaning { font-size: 14.5px; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 10px; line-height: 1.6; }
+    .word-btns { display: flex; gap: 10px; margin-top: 14px; }
+    .word-btn {
+      flex: 1; padding: 10px; background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.4); color: white; border-radius: 10px;
+      font-family: inherit; font-size: 14px; cursor: pointer;
+    }
+    .word-btn:active { background: rgba(255,255,255,0.32); }
+
+    .ex-card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .ex-title { font-size: 12.5px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 12px; }
+    .ex-item { padding: 11px 12px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; border-left: 3px solid var(--primary); }
+    .ex-en { font-size: 15px; font-family: 'Noto Sans', sans-serif; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .ex-te { font-size: 13.5px; color: var(--text2); }
+
+    .moti-card { background: white; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .moti-icon { font-size: 32px; margin-bottom: 8px; }
+    .moti-text { font-size: 14.5px; color: var(--text2); line-height: 1.7; }
+
+    /* ═══════════════════════════════════════
+       SETTINGS SHEET
+    ═══════════════════════════════════════ */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: flex-end; z-index: 200;
+    }
+    .overlay.show { display: flex; }
+    .sheet {
+      background: white; border-radius: 22px 22px 0 0; padding: 22px;
+      width: 100%; max-height: 88dvh; overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 38px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 18px; }
+    .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+    .s-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; font-weight: 600; }
+    .s-input {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 15px; outline: none;
+    }
+    .s-input:focus { border-color: var(--primary); }
+    .s-hint { font-size: 13px; color: var(--text3); margin-top: 6px; line-height: 1.5; }
+    .s-save-btn {
+      width: 100%; padding: 14px; background: var(--primary); color: white;
+      border: none; border-radius: 12px; font-family: inherit; font-size: 16px;
+      font-weight: 700; cursor: pointer; margin-top: 18px;
+    }
+    .s-note { font-size: 12.5px; color: var(--text3); margin-top: 16px; line-height: 1.6; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* ── UTILITIES ── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: #222; color: white; padding: 9px 20px; border-radius: 24px; font-size: 13.5px; z-index: 300; white-space: nowrap; pointer-events: none; animation: fadeUp 0.3s ease; }
+  </style>
+</head>
+<body>
+
+<!-- Install Banner -->
+<div id="installBanner">
+  <div class="ib-text">📱 Phone లో Install చేసుకోండి!</div>
+  <button class="ib-btn" id="installBtn">Install</button>
+  <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('show')">×</button>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="hdr-title">English నేర్చుకుందాం 📚</div>
+    <div class="hdr-sub">మీ AI English గురువు • Powered by Groq (Free)</div>
+  </div>
+  <button class="hdr-btn" onclick="openSettings()">⚙️</button>
+</div>
+
+<!-- API Warning -->
+<div id="apiWarn">
+  ⚠️ Settings (⚙️) లో Groq API Key enter చేయండి — <strong>console.groq.com</strong> లో పూర్తిగా free గా తీసుకోవచ్చు! Credit card అక్కర్లేదు.
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- ══ CHAT TAB ══ -->
+  <div class="tab active" id="tab-chat">
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="welcome">
+        <div class="wi">🙏</div>
+        <h3>నమస్కారం! నేను మీ English friend ని 😊</h3>
+        <p>"ఇలా చెప్పవచ్చా?" అని అడగండి — నేను చెప్తాను సరైనదా కాదా అని!<br><br>ఏదైనా తెలుగులో అడగండి, photo కూడా పంపవచ్చు 📷</p>
+      </div>
+    </div>
+    <div class="chat-img-preview" id="chatImgPreview">
+      <img id="chatImgThumb" src="" alt="">
+      <button class="remove-img" onclick="removeChatImg()">×</button>
+    </div>
+    <div class="chat-in">
+      <div class="chat-in-wrap">
+        <textarea class="chat-textarea" id="chatInput"
+          placeholder="తెలుగులో అడగండి... ఉదా: 'nervous' అంటే ఏమిటి?"
+          rows="1"
+          oninput="autoResize(this)"
+          onkeydown="chatKeyDown(event)"></textarea>
+        <button class="attach-btn" onclick="document.getElementById('chatImgFile').click()">📎</button>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="sendChat()">➤</button>
+    </div>
+    <input type="file" id="chatImgFile" accept="image/*" capture="environment" style="display:none" onchange="onChatImg(this)">
+  </div>
+
+  <!-- ══ PHOTO TAB ══ -->
+  <div class="tab" id="tab-photo">
+    <div class="scroll">
+      <div class="photo-card">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('photoFile').click()">
+          <div class="dz-icon">📷</div>
+          <div class="dz-title">Photo తీయండి లేదా Upload చేయండి</div>
+          <div class="dz-hint">ఏ వస్తువైనా — English పేరు + Pronunciation + Sentences తెలుసుకోండి</div>
+        </div>
+        <img id="photoPreview" alt="preview">
+        <input type="file" id="photoFile" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(this)">
+      </div>
+
+      <button class="big-btn primary" id="askPhotoBtn" onclick="askPhoto()">🔍 ఈ Photo లో ఏముందో చెప్పు!</button>
+
+      <div class="resp-card" id="photoResp">
+        <div class="resp-header">
+          <span class="resp-title">AI చెప్పింది:</span>
+          <button class="speak-btn-sm" onclick="speakContent(photoRespText)">🔊 వినండి</button>
+        </div>
+        <div class="resp-text" id="photoRespText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WHATSAPP TAB ══ -->
+  <div class="tab" id="tab-wa">
+    <div class="scroll">
+
+      <div class="wa-header-card">
+        <div class="wa-icon">💬</div>
+        <div>
+          <div class="wa-title">WhatsApp Reply Helper</div>
+          <div class="wa-sub">వారు అడిగిన question + మీరు ఏమి చెప్పాలో Telugu లో రాయండి — మీకు English reply రాసిపెడతాను!</div>
+        </div>
+      </div>
+
+      <div class="field-card">
+        <div class="field-label">📩 వారు పంపిన message / question</div>
+        <textarea class="field-ta" id="waQuestion" rows="3"
+          placeholder="ఇక్కడ వారు పంపిన message paste చేయండి లేదా రాయండి...&#10;ఉదా: What are you doing this weekend?"></textarea>
+      </div>
+
+      <div class="field-card">
+        <div class="field-label">✏️ మీరు ఏమి చెప్పాలనుకుంటున్నారు? (తెలుగులో రాయండి)</div>
+        <textarea class="field-ta" id="waIntent" rows="3"
+          placeholder="ఉదా: నేను ఇంట్లో ఉంటాను, research చేస్తాను అని చెప్పాలి..."></textarea>
+      </div>
+
+      <button class="wa-gen-btn" id="waGenBtn" onclick="generateWaReply()">
+        ✨ English Reply రాయి
+      </button>
+
+      <div class="wa-reply-card" id="waReplyCard">
+        <div class="wa-reply-title">📋 మీ English Reply</div>
+        <div id="waSentences"></div>
+        <button class="copy-all-btn" onclick="copyAll()">
+          📋 అన్నీ Copy చేయి (Full Reply)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ DAILY WORD TAB ══ -->
+  <div class="tab" id="tab-daily">
+    <div class="scroll" id="dailyScroll">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Nav -->
+<div class="bnav">
+  <button class="bnav-btn active" onclick="switchTab('chat',this)">
+    <span class="ni">💬</span><span class="nl">Chat</span>
+  </button>
+  <button class="bnav-btn" onclick="switchTab('photo',this)">
+    <span class="ni">📷</span><span class="nl">Photo</span>
+  </button>
+  <button class="bnav-btn" onclick="switchTab('wa',this)">
+    <span class="ni">💬</span><span class="nl">WhatsApp</span>
+  </button>
+  <button class="bnav-btn" onclick="switchTab('daily',this)">
+    <span class="ni">📖</span><span class="nl">నేటి Word</span>
+  </button>
+</div>
+
+<!-- Settings Overlay -->
+<div class="overlay" id="settingsOverlay" onclick="bgClose(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⚙️ Settings</div>
+    <div class="s-label">Groq API Key * (Free — No Credit Card!)</div>
+    <input type="password" class="s-input" id="apiInput" placeholder="gsk_...">
+    <div class="s-hint">🔑 Free key: <strong>console.groq.com</strong> → Sign up with Google → "API Keys" → "Create API Key" → Copy చేయండి. Credit card అక్కర్లేదు, పూర్తిగా free!</div>
+    <div style="margin-top:16px">
+      <div class="s-label">మీ పేరు (optional)</div>
+      <input type="text" class="s-input" id="nameInput" placeholder="ఉదా: Priya">
+    </div>
+    <button class="s-save-btn" onclick="saveSettings()">✅ Save చేయండి</button>
+    <div class="s-note">🔒 API Key మీ phone లో మాత్రమే save అవుతుంది. ఎవరికీ share కాదు.</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DAILY WORDS
+// ═══════════════════════════════════════════════════════════
+const WORDS = [
+  { en:"Research", pron:"రీసర్చ్", meaning:"పరిశోధన — లోతుగా అధ్యయనం చేయడం", examples:[{en:"I am doing research on machine learning.",te:"నేను machine learning మీద పరిశోధన చేస్తున్నాను."},{en:"Her research paper was published.",te:"ఆమె research paper publish అయింది."}] },
+  { en:"Algorithm", pron:"ఆల్గొరిథమ్", meaning:"సమస్యను step-by-step గా solve చేసే method", examples:[{en:"The sorting algorithm arranges data.",te:"Sorting algorithm data ని క్రమంలో arrange చేస్తుంది."},{en:"She designed a new algorithm.",te:"ఆమె కొత్త algorithm design చేసింది."}] },
+  { en:"Presentation", pron:"ప్రెజెంటేషన్", meaning:"విషయాన్ని ఇతరులకు చెప్పడం / చూపించడం", examples:[{en:"I will give a presentation tomorrow.",te:"నేను రేపు presentation ఇస్తాను."},{en:"Her presentation was impressive.",te:"ఆమె presentation చాలా impressive గా ఉంది."}] },
+  { en:"Deadline", pron:"డెడ్‌లైన్", meaning:"పని పూర్తి చేయాల్సిన చివరి తేదీ", examples:[{en:"The deadline is Friday.",te:"Deadline శుక్రవారం."},{en:"I finished before the deadline.",te:"నేను deadline కంటే ముందే పూర్తి చేశాను."}] },
+  { en:"Collaborate", pron:"కొలాబొరేట్", meaning:"కలిసి పని చేయడం", examples:[{en:"We will collaborate with another university.",te:"మేము వేరే university తో కలిసి పని చేస్తాము."},{en:"Scientists collaborate to solve problems.",te:"Scientists problems solve చేయడానికి collaborate చేస్తారు."}] },
+  { en:"Analyze", pron:"ఆనలైజ్", meaning:"వివరంగా పరిశీలించడం / అర్థం చేసుకోవడం", examples:[{en:"Let us analyze the data carefully.",te:"Data ని జాగ్రత్తగా analyze చేద్దాం."},{en:"She analyzed the results.",te:"ఆమె results ని analyze చేసింది."}] },
+  { en:"Conference", pron:"కాన్ఫెరెన్స్", meaning:"పెద్ద సభ — experts కలిసి మాట్లాడే చోటు", examples:[{en:"I attended an international conference.",te:"నేను international conference కి వెళ్ళాను."},{en:"She presented her work at the conference.",te:"ఆమె conference లో work present చేసింది."}] },
+  { en:"Hypothesis", pron:"హైపాథెసిస్", meaning:"ఒక అంచనా — prove చేయాల్సిన ప్రతిపాదన", examples:[{en:"My hypothesis needs testing.",te:"నా hypothesis ని test చేయాల్సి ఉంది."},{en:"The experiment proved her hypothesis.",te:"Experiment ఆమె hypothesis నిరూపించింది."}] },
+  { en:"Methodology", pron:"మెథడాలజీ", meaning:"పని చేసే పద్ధతి / approach", examples:[{en:"Explain your research methodology.",te:"మీ research methodology explain చేయండి."},{en:"She used a mixed methodology.",te:"ఆమె mixed methodology వాడింది."}] },
+  { en:"Citation", pron:"సైటేషన్", meaning:"ఇతరుల పని ని refer చేయడం", examples:[{en:"Add citations for all references.",te:"అన్ని references కి citations add చేయండి."},{en:"Her paper has fifty citations.",te:"ఆమె paper కి యాభై citations ఉన్నాయి."}] },
+  { en:"Fluent", pron:"ఫ్లూయెంట్", meaning:"నిర్విరామంగా / సులభంగా మాట్లాడగలగడం", examples:[{en:"She wants to be fluent in English.",te:"ఆమె English లో fluent అవ్వాలని ఉంది."},{en:"Practice daily to become fluent.",te:"Fluent అవ్వాలంటే రోజూ practice చేయండి."}] },
+  { en:"Vocabulary", pron:"వొకాబ్యులరీ", meaning:"పదాల సమూహం / word జ్ఞానం", examples:[{en:"Read books to improve your vocabulary.",te:"Vocabulary improve చేసుకోవాలంటే books చదవండి."},{en:"She has a wide vocabulary.",te:"ఆమెకు చాలా vocabulary తెలుసు."}] },
+  { en:"Summary", pron:"సమ్మరీ", meaning:"సంక్షిప్తంగా చెప్పడం — కొద్ది మాటల్లో విషయం", examples:[{en:"Write a summary of the chapter.",te:"Chapter యొక్క summary రాయండి."},{en:"Can you give me a summary?",te:"Summary చెప్పగలరా?"}] },
+  { en:"Feedback", pron:"ఫీడ్‌బాక్", meaning:"ఒక పని గురించి అభిప్రాయం చెప్పడం", examples:[{en:"My supervisor gave positive feedback.",te:"నా supervisor positive feedback ఇచ్చారు."},{en:"Please give me feedback on my writing.",te:"నా writing మీద feedback ఇవ్వండి."}] },
+  { en:"Objective", pron:"అబ్జెక్టివ్", meaning:"లక్ష్యం — సాధించాలనుకున్నది", examples:[{en:"My objective is to finish by December.",te:"నా objective December కల్లా పూర్తి చేయడం."},{en:"State your research objectives.",te:"మీ research objectives చెప్పండి."}] },
+  { en:"Efficient", pron:"ఎఫిషెంట్", meaning:"తక్కువ సమయంలో ఎక్కువ పని చేయడం", examples:[{en:"This is an efficient solution.",te:"ఇది efficient solution."},{en:"She is very efficient at work.",te:"ఆమె పనిలో చాలా efficient."}] },
+  { en:"Significant", pron:"సిగ్నిఫికెంట్", meaning:"చాలా ముఖ్యమైన / గణనీయమైన", examples:[{en:"This is a significant discovery.",te:"ఇది significant కనుగొనుట."},{en:"The results show significant improvement.",te:"Results significant improvement చూపిస్తున్నాయి."}] },
+  { en:"Implement", pron:"ఇంప్లిమెంట్", meaning:"అమలు చేయడం / పని చేయడం", examples:[{en:"We will implement this next phase.",te:"మేము next phase లో implement చేస్తాము."},{en:"She implemented the algorithm in Python.",te:"ఆమె Python లో algorithm implement చేసింది."}] },
+  { en:"Challenge", pron:"చాలెంజ్", meaning:"సవాలు / కష్టమైన పరిస్థితి", examples:[{en:"Every challenge makes us stronger.",te:"ప్రతి challenge మనల్ని బలంగా చేస్తుంది."},{en:"PhD is a challenge worth accepting.",te:"PhD అనేది స్వీకరించదగిన challenge."}] },
+  { en:"Innovation", pron:"ఇన్నొవేషన్", meaning:"కొత్త ఆవిష్కరణ / నూతన పద్ధతి", examples:[{en:"Innovation is the key to progress.",te:"Innovation అభివృద్ధికి key."},{en:"Her research brings innovation.",te:"ఆమె research innovation తీసుకొస్తుంది."}] },
+  { en:"Opportunity", pron:"అపార్చ్యునిటీ", meaning:"అవకాశం", examples:[{en:"PhD is a great opportunity to learn.",te:"PhD నేర్చుకోవడానికి great opportunity."},{en:"Don't miss this opportunity.",te:"ఈ opportunity miss చేసుకోవద్దు."}] },
+  { en:"Confident", pron:"కాన్ఫిడెంట్", meaning:"నమ్మకంగా ఉండడం — తనపై తనకు విశ్వాసం", examples:[{en:"Be confident when you speak.",te:"మాట్లాడేటప్పుడు confident గా ఉండండి."},{en:"She gave a confident presentation.",te:"ఆమె confident గా presentation ఇచ్చింది."}] },
+  { en:"Understand", pron:"అండర్‌స్టాండ్", meaning:"అర్థం చేసుకోవడం", examples:[{en:"Do you understand the question?",te:"మీకు question అర్థమైందా?"},{en:"I understand your point.",te:"మీ point నాకు అర్థమైంది."}] },
+  { en:"Explain", pron:"ఎక్స్‌ప్లెయిన్", meaning:"వివరించడం / అర్థమయ్యేలా చెప్పడం", examples:[{en:"Please explain your research.",te:"దయచేసి మీ research explain చేయండి."},{en:"Can you explain this concept?",te:"ఈ concept explain చేయగలరా?"}] },
+  { en:"Submit", pron:"సబ్మిట్", meaning:"పంపడం / అప్పగించడం", examples:[{en:"Submit your paper by Monday.",te:"సోమవారం కల్లా paper submit చేయండి."},{en:"I submitted my thesis last week.",te:"నేను గత వారం thesis submit చేశాను."}] },
+  { en:"Review", pron:"రివ్యూ", meaning:"మళ్ళీ చూడడం / అభిప్రాయం చెప్పడం", examples:[{en:"The reviewer gave good comments.",te:"Reviewer మంచి comments ఇచ్చారు."},{en:"Please review my abstract.",te:"దయచేసి నా abstract review చేయండి."}] },
+  { en:"Publish", pron:"పబ్లిష్", meaning:"ప్రచురించడం / journal లో వేయడం", examples:[{en:"She wants to publish her paper.",te:"ఆమె paper publish చేయాలని ఉంది."},{en:"He published his research article.",te:"అతను research article publish చేశాడు."}] },
+  { en:"Conclusion", pron:"కన్‌క్లూజన్", meaning:"నిర్ణయం — final point", examples:[{en:"What is your conclusion?",te:"మీ conclusion ఏమిటి?"},{en:"She wrote a strong conclusion.",te:"ఆమె strong conclusion రాసింది."}] },
+  { en:"Abstract", pron:"ఆబ్‌స్ట్రాక్ట్", meaning:"సారాంశం — paper యొక్క short summary", examples:[{en:"Write a clear abstract.",te:"Clear abstract రాయండి."},{en:"The abstract should be 250 words.",te:"Abstract 250 words లో ఉండాలి."}] },
+  { en:"Acknowledge", pron:"అక్నాలెడ్జ్", meaning:"గుర్తించడం / thanks చెప్పడం", examples:[{en:"Acknowledge all who helped you.",te:"Help చేసిన అందరినీ acknowledge చేయండి."},{en:"I acknowledge my supervisor's support.",te:"నా supervisor support ని acknowledge చేస్తాను."}] },
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let apiKey = localStorage.getItem('gkey') || '';
+let userName = localStorage.getItem('uname') || '';
+let chatImgB64 = null;
+let photoImgB64 = null;
+let photoRespRaw = '';
+let waEnglishSentences = [];
+let deferredInstall = null;
+
+const SYSTEM = `నువ్వు ఆమెకు English నేర్పే ఒక close friend లాగా ఉండు — formal teacher లా కాదు. ఆమె తెలుగు medium PhD student, English practice చేస్తోంది.
+
+నీ style:
+- ఎప్పుడూ తెలుగులో మాట్లాడు
+- Short గా, natural గా respond చేయి — lengthy explanations వద్దు
+- ఆమె ఏదైనా అడిగితే directly చెప్పు — correct అయితే "అవును, అది perfect!" అను, wrong అయితే "అది కాదు, ఇలా చెప్పు: ..." అను
+- ఆమె ఏదైనా English లో చెప్పగలిగితే "అవును, exactly ఇలా చెప్పు: [correct English]" అని confirm చేయి
+- ఏదైనా కొత్త word నేర్పిస్తే pronunciation తెలుగు script లో ఇవ్వు (accurate గా: chair=చేర్, table=టేబుల్, nervous=నర్వస్, schedule=షెడ్యూల్)
+- ఒక్క example sentence చాలు — అడిగితే మాత్రమే ఎక్కువ ఇవ్వు
+- Photo పంపితే: ఆ వస్తువు English name + pronunciation చెప్పి, ఒక్క simple sentence ఇవ్వు
+
+ఉదాహరణలు:
+User: "I am go to college" అని చెప్పవచ్చా?
+You: కాదు 😊 "I am going to college" అను — 'go' కాదు, 'going' వాడాలి.
+
+User: professor కి "thank you for your help" అనవచ్చా?
+You: అవును! Perfect గా ఉంది. ఆత్మవిశ్వాసంతో అలా చెప్పు! 👍
+
+User: nervous గా feel అవుతున్నాను అని English లో ఎలా చెప్పాలి?
+You: "I am feeling nervous" అను — నర్వస్ అని పలుకు.`;
+
+const WA_SYSTEM = `You help a Telugu-speaking woman reply to WhatsApp messages in natural English. She tells you what she wants to say in Telugu — you write it as natural English sentences.
+
+STRICT OUTPUT FORMAT — respond ONLY with this JSON, nothing else outside it:
+{
+  "sentences": [
+    { "en": "English sentence here.", "te": "దీని తెలుగు అర్థం." },
+    { "en": "Next sentence.", "te": "అర్థం." }
+  ]
+}
+
+Rules:
+- Write how a real person would text — casual, warm, not formal
+- Keep it short — only as many sentences as needed, no filler
+- Each "te" tells her what that sentence means in Telugu
+- Do NOT add any text outside the JSON`;
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  checkApiKey();
+  loadDailyWord();
+  document.getElementById('apiInput').value = apiKey;
+  document.getElementById('nameInput').value = userName;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredInstall = e;
+    document.getElementById('installBanner').classList.add('show');
+  });
+  document.getElementById('installBtn').addEventListener('click', () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(() => {
+        deferredInstall = null;
+        document.getElementById('installBanner').classList.remove('show');
+      });
+    }
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+});
+
+function checkApiKey() {
+  document.getElementById('apiWarn').style.display = apiKey ? 'none' : 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════
+function openSettings() { document.getElementById('settingsOverlay').classList.add('show'); }
+function bgClose(e) { if (e.target === document.getElementById('settingsOverlay')) document.getElementById('settingsOverlay').classList.remove('show'); }
+
+function saveSettings() {
+  const k = document.getElementById('apiInput').value.trim();
+  if (!k) { alert('API Key enter చేయండి!'); return; }
+  apiKey = k; userName = document.getElementById('nameInput').value.trim();
+  localStorage.setItem('gkey', apiKey); localStorage.setItem('uname', userName);
+  document.getElementById('settingsOverlay').classList.remove('show');
+  checkApiKey(); toast('✅ Save అయింది!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// GROQ API  (100% Free — no credit card needed)
+// ═══════════════════════════════════════════════════════════
+async function gemini(userMsg, imgB64 = null, mime = 'image/jpeg', systemOverride = null) {
+  if (!apiKey) { openSettings(); throw new Error('API key లేదు — Settings లో Groq key enter చేయండి'); }
+
+  const systemPrompt = systemOverride || SYSTEM;
+
+  // Build user message content
+  let userContent;
+  if (imgB64) {
+    // Vision model for image input
+    userContent = [
+      { type: 'image_url', image_url: { url: `data:${mime};base64,${imgB64}` } },
+      { type: 'text', text: userMsg }
+    ];
+  } else {
+    userContent = userMsg;
+  }
+
+  // Use vision model when image present, fast model otherwise
+  const model = imgB64 ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'llama-3.3-70b-versatile';
+
+  const body = {
+    model,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent }
+    ],
+    temperature: 0.7,
+    max_tokens: 1200
+  };
+
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!r.ok) {
+    const e = await r.json();
+    const msg = e?.error?.message || 'API error';
+    if (msg.includes('invalid_api_key') || msg.includes('No API key')) {
+      throw new Error('API Key తప్పుగా ఉంది. Settings లో సరైన Groq key enter చేయండి.');
+    }
+    throw new Error(msg);
+  }
+
+  const d = await r.json();
+  return d.choices?.[0]?.message?.content || 'సమాధానం రాలేదు.';
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════════════
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 90) + 'px'; }
+function chatKeyDown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } }
+
+function onChatImg(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    chatImgB64 = e.target.result.split(',')[1];
+    document.getElementById('chatImgThumb').src = e.target.result;
+    document.getElementById('chatImgPreview').style.display = 'flex';
+  };
+  r.readAsDataURL(f); input.value = '';
+}
+
+function removeChatImg() {
+  chatImgB64 = null;
+  document.getElementById('chatImgPreview').style.display = 'none';
+  document.getElementById('chatImgThumb').src = '';
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg && !chatImgB64) return;
+  if (!apiKey) { openSettings(); return; }
+
+  const btn = document.getElementById('sendBtn'); btn.disabled = true;
+  const displayMsg = msg || '📷 Photo పంపించాను — ఇందులో ఏముంది?';
+  addMsg('user', displayMsg, chatImgB64 ? document.getElementById('chatImgThumb').src : null);
+
+  const img = chatImgB64;
+  inp.value = ''; inp.style.height = 'auto'; removeChatImg();
+
+  const tid = addTyping();
+  try {
+    const prompt = msg || 'ఈ photo లో ఉన్న వస్తువులను identify చేసి English పేర్లు, Telugu pronunciation, example sentences చెప్పు.';
+    const resp = await gemini(prompt, img);
+    removeEl(tid); addMsg('ai', resp);
+  } catch(e) {
+    removeEl(tid); addMsg('ai', `❌ Error: ${e.message}`);
+  }
+  btn.disabled = false;
+}
+
+function addMsg(role, text, imgSrc = null) {
+  const wrap = document.getElementById('chatMsgs');
+  const d = document.createElement('div'); d.className = 'msg ' + role;
+  let h = '';
+  if (imgSrc) h += `<img src="${imgSrc}" class="msg-img" alt="">`;
+  h += `<div class="bubble">${esc(text)}</div>`;
+  if (role === 'ai') h += `<button class="speak-btn-sm" onclick="speakContent(${JSON.stringify(text)})">🔊 వినండి</button>`;
+  d.innerHTML = h; wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addTyping() {
+  const wrap = document.getElementById('chatMsgs');
+  const d = document.createElement('div'); d.className = 'msg ai';
+  const id = 'ty' + Date.now(); d.id = id;
+  d.innerHTML = `<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight; return id;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PHOTO TAB
+// ═══════════════════════════════════════════════════════════
+function onPhotoSelected(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    photoImgB64 = e.target.result.split(',')[1];
+    const prev = document.getElementById('photoPreview');
+    prev.src = e.target.result; prev.style.display = 'block';
+    document.getElementById('dropZone').style.display = 'none';
+    document.getElementById('askPhotoBtn').style.display = 'block';
+    document.getElementById('photoResp').style.display = 'none';
+  };
+  r.readAsDataURL(f); input.value = '';
+}
+
+async function askPhoto() {
+  if (!photoImgB64) return;
+  if (!apiKey) { openSettings(); return; }
+  const btn = document.getElementById('askPhotoBtn');
+  btn.innerHTML = '<span class="spinner"></span>AI చూస్తోంది...'; btn.disabled = true;
+  try {
+    const resp = await gemini('ఈ photo లో ఉన్న వస్తువులన్నీ identify చేయి. ప్రతిదానికి English name, Telugu script లో accurate pronunciation, Telugu లో అర్థం, మరియు 2 example sentences ఇవ్వు.', photoImgB64);
+    photoRespRaw = resp;
+    document.getElementById('photoRespText').innerHTML = esc(resp);
+    const rc = document.getElementById('photoResp'); rc.style.display = 'block';
+    rc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch(e) { toast('❌ ' + e.message); }
+  btn.innerHTML = '🔄 మరో Photo తీయు';
+  btn.disabled = false;
+  btn.onclick = () => {
+    document.getElementById('dropZone').style.display = 'flex';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('photoResp').style.display = 'none';
+    document.getElementById('askPhotoBtn').style.display = 'none';
+    photoImgB64 = null;
+    btn.innerHTML = '🔍 ఈ Photo లో ఏముందో చెప్పు!';
+    btn.onclick = askPhoto;
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+// WHATSAPP REPLY
+// ═══════════════════════════════════════════════════════════
+async function generateWaReply() {
+  const question = document.getElementById('waQuestion').value.trim();
+  const intent = document.getElementById('waIntent').value.trim();
+  if (!intent) { toast('మీరు ఏమి చెప్పాలో రాయండి!'); return; }
+  if (!apiKey) { openSettings(); return; }
+
+  const btn = document.getElementById('waGenBtn');
+  btn.innerHTML = '<span class="spinner"></span>రాస్తున్నాను...'; btn.disabled = true;
+
+  const prompt = `వారు పంపిన message: "${question || '(లేదు)'}"
+నేను ఏమి చెప్పాలనుకుంటున్నాను (Telugu లో): "${intent}"
+
+దయచేసి నాకు proper English reply రాయి.`;
+
+  try {
+    const raw = await gemini(prompt, null, 'image/jpeg', WA_SYSTEM);
+    // Parse JSON
+    let parsed;
+    try {
+      // extract JSON from response (sometimes model adds markdown code fences)
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+    } catch {
+      // fallback: treat whole response as single sentence
+      parsed = { sentences: [{ en: raw, te: '(Telugu అర్థం అందుబాటులో లేదు)' }] };
+    }
+
+    waEnglishSentences = parsed.sentences || [];
+    renderWaSentences();
+    document.getElementById('waReplyCard').style.display = 'block';
+    document.getElementById('waReplyCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch(e) { toast('❌ ' + e.message); }
+
+  btn.innerHTML = '✨ మళ్ళీ రాయి';
+  btn.disabled = false;
+}
+
+function renderWaSentences() {
+  const container = document.getElementById('waSentences');
+  container.innerHTML = '';
+  waEnglishSentences.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sentence-block';
+    d.innerHTML = `
+      <div class="sentence-en">${esc(s.en)}</div>
+      <div class="sentence-te">${esc(s.te)}</div>
+      <div class="sentence-actions">
+        <button class="copy-btn" id="cp${i}" onclick="copySentence(${i})">📋 Copy</button>
+        <button class="speak-btn-wa" onclick="speakWord(${JSON.stringify(s.en)})">🔊 వినండి</button>
+      </div>`;
+    container.appendChild(d);
+  });
+}
+
+function copySentence(i) {
+  const s = waEnglishSentences[i];
+  if (!s) return;
+  navigator.clipboard.writeText(s.en).then(() => {
+    const btn = document.getElementById('cp' + i);
+    btn.textContent = '✅ Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = s.en; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('✅ Copied!');
+  });
+}
+
+function copyAll() {
+  const full = waEnglishSentences.map(s => s.en).join(' ');
+  navigator.clipboard.writeText(full).then(() => toast('✅ Full reply copied!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = full; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('✅ Full reply copied!');
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// DAILY WORD
+// ═══════════════════════════════════════════════════════════
+function loadDailyWord() {
+  const today = new Date();
+  const doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+  const w = WORDS[doy % WORDS.length];
+  const dateStr = today.toLocaleDateString('te-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  document.getElementById('dailyScroll').innerHTML = `
+    <div class="word-hero">
+      <div class="word-date">📅 ${dateStr}</div>
+      <div class="word-tag">నేటి English Word</div>
+      <div class="word-en">${w.en}</div>
+      <div class="word-pron">🗣️ పలకడం: ${w.pron}</div>
+      <div class="word-meaning">💡 అర్థం: ${w.meaning}</div>
+      <div class="word-btns">
+        <button class="word-btn" onclick="speakWord('${w.en}')">🔊 వినండి</button>
+        <button class="word-btn" onclick="askMoreAbout('${w.en}')">💬 మరింత నేర్చుకో</button>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-title">📖 Example Sentences</div>
+      ${w.examples.map(ex => `
+        <div class="ex-item">
+          <div class="ex-en">${ex.en}</div>
+          <div class="ex-te">${ex.te}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="moti-card">
+      <div class="moti-icon">💪</div>
+      <div class="moti-text">రోజూ ఒక్క word నేర్చుకుంటే, సంవత్సరానికి 365 words తెలుస్తాయి!<br><strong style="color:#C62828">మీరు చేయగలరు! Keep going! 🌟</strong></div>
+    </div>`;
+}
+
+function askMoreAbout(word) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-chat').classList.add('active');
+  document.querySelector('.bnav-btn').classList.add('active');
+  const inp = document.getElementById('chatInput');
+  inp.value = `"${word}" గురించి మరింత చెప్పు — ఎక్కువ examples, ఎప్పుడు వాడాలి, తేడాలు explain చేయి`;
+  inp.focus();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TEXT TO SPEECH
+// ═══════════════════════════════════════════════════════════
+function speakWord(text) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.8;
+  window.speechSynthesis.speak(u);
+}
+
+function speakContent(text) {
+  window.speechSynthesis.cancel();
+  // extract English lines (mostly ASCII)
+  const enLines = text.split('\n').filter(l => {
+    const c = l.replace(/[📝🗣️💡📖1-9.\-:✦•→]/g, '').trim();
+    return c && /^[A-Za-z\s,.'!?;:()\-]+$/.test(c) && c.length > 2;
+  });
+  if (!enLines.length) { toast('English sentences కనుగొనలేదు'); return; }
+  let i = 0;
+  const next = () => {
+    if (i >= enLines.length) return;
+    const u = new SpeechSynthesisUtterance(enLines[i++]);
+    u.lang = 'en-US'; u.rate = 0.8; u.onend = next;
+    window.speechSynthesis.speak(u);
+  };
+  next(); toast('🔊 English వింటున్నారు...');
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════
+function esc(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function removeEl(id) { document.getElementById(id)?.remove(); }
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2400);
+}
+</script>
+</body>
+</html>

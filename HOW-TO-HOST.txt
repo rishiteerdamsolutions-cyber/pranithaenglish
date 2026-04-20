@@ -1,0 +1,78 @@
+══════════════════════════════════════════════════════════
+  English నేర్చుకుందాం App — Phone లో Install చేయడం ఎలా?
+══════════════════════════════════════════════════════════
+
+STEP 1: Gemini API Key తీసుకోండి (Free)
+─────────────────────────────────────────
+1. Google లో "aistudio.google.com" open చేయండి
+2. Google account తో login చేయండి
+3. "Get API Key" button click చేయండి
+4. "Create API Key" click చేయండి
+5. Key copy చేయండి (AIza... తో మొదలవుతుంది)
+   ← ఇది save చేసుకోండి, app లో use అవుతుంది
+
+STEP 2: App Files Upload చేయండి (Free Hosting — Netlify)
+──────────────────────────────────────────────────────────
+1. Computer లో browser open చేయండి
+2. "netlify.com" కి వెళ్ళండి
+3. "Sign up" చేయండి (email తో)
+4. Login తర్వాత, main page లో ఇలా చేయండి:
+   → "Sites" page లో scroll down చేయండి
+   → "Want to deploy a new site without connecting to Git?
+      Drag and drop your site output folder here" అని ఉంటుంది
+5. ఈ folder లో ఉన్న అన్నీ files (index.html, manifest.json,
+   sw.js, icon-192.png, icon-512.png) select చేసి
+   ఆ box లో drop చేయండి
+6. Upload అయ్యాక ఒక link వస్తుంది:
+   ఉదా: https://amazing-name-123.netlify.app
+   ← ఇదే మీ app link!
+
+STEP 3: Phone లో Install చేయండి
+──────────────────────────────────
+Android Phone:
+1. Chrome లో ఆ Netlify link open చేయండి
+2. "Install" banner వస్తుంది → click చేయండి
+   (లేదా Chrome menu → "Add to Home Screen")
+3. Done! Home screen లో app కనిపిస్తుంది
+
+iPhone:
+1. Safari లో ఆ Netlify link open చేయండి
+   (Chrome కాదు — Safari తప్పనిసరి)
+2. Bottom లో share button (□↑) click చేయండి
+3. "Add to Home Screen" select చేయండి
+4. "Add" click చేయండి
+5. Done! Home screen లో app కనిపిస్తుంది
+
+STEP 4: App లో API Key Enter చేయండి
+──────────────────────────────────────
+1. App open చేయండి
+2. Top right లో ⚙️ click చేయండి
+3. Gemini API Key paste చేయండి (STEP 1 లో copy చేసింది)
+4. "Save చేయండి" click చేయండి
+5. Ready! 🎉
+
+══════════════════════════════════════════════════════════
+  App Features:
+══════════════════════════════════════════════════════════
+
+💬 Chat Tab:
+   - తెలుగులో ఏ question అయినా అడగండి
+   - Photo attach చేసి అడగవచ్చు
+   - English word pronunciation తెలుసుకోండి
+
+📷 Photo Tab:
+   - Camera తో Photo తీయండి
+   - AI ఆ photo లో ఏముందో చెప్పి
+     English name + pronunciation + sentences ఇస్తుంది
+
+💬 WhatsApp Tab:
+   - వారు పంపిన message paste చేయండి
+   - మీరు ఏమి చెప్పాలో తెలుగులో రాయండి
+   - AI proper English reply రాసిపెడుతుంది
+   - ప్రతి sentence కి copy button ఉంటుంది
+
+📖 Daily Word Tab:
+   - రోజూ ఒక కొత్త English word
+   - Pronunciation + Meaning + Examples
+
+══════════════════════════════════════════════════════════
